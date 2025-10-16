@@ -1,0 +1,117 @@
+{
+  "id": null,
+  "uid": "weather_dashboard",
+  "title": "Weather Dashboard - Stockholm",
+  "timezone": "browser",
+  "schemaVersion": 41,
+  "version": 1,
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "Temperature (°C)",
+      "datasource": "Elasticsearch",
+      "targets": [
+        {
+          "refId": "A",
+          "bucketAggs": [
+            {
+              "type": "date_histogram",
+              "field": "@timestamp",
+              "id": "1"
+            }
+          ],
+          "metrics": [
+            {
+              "type": "avg",
+              "field": "temperature",
+              "id": "1"
+            }
+          ],
+          "query": "*"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"value": null, "color": "green"},
+              {"value": 0, "color": "blue"},
+              {"value": 24, "color": "red"}
+            ]
+          }
+        }
+      },
+      "options": {
+        "alert": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [0],
+                "type": "lt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": ["A"]
+              },
+              "reducer": {
+                "type": "avg",
+                "params": []
+              },
+              "type": "query"
+            },
+            {
+              "evaluator": {
+                "params": [24],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": ["A"]
+              },
+              "reducer": {
+                "type": "avg",
+                "params": []
+              },
+              "type": "query"
+            }
+          ],
+          "executionErrorState": "alerting",
+          "for": "5m",
+          "frequency": "1m",
+          "handler": 1,
+          "message": "Temperature alert! Check Stockholm weather."
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Humidity (%)",
+      "datasource": "Elasticsearch",
+      "targets": [
+        {
+          "refId": "B",
+          "bucketAggs": [
+            {
+              "type": "date_histogram",
+              "field": "@timestamp",
+              "id": "1"
+            }
+          ],
+          "metrics": [
+            {
+              "type": "avg",
+              "field": "humidity",
+              "id": "1"
+            }
+          ],
+          "query": "*"
+        }
+      ]
+    }
+  ]
+}
